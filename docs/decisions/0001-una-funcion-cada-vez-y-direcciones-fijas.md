@@ -17,5 +17,5 @@ El compilador corre dentro de Vitrine: sin montón, con una pila de 16 KiB y en 
 ## Consecuencias
 
 - Compilar cuesta lo que mide el programa, y un programa pequeño es cosa de un instante también dentro de la máquina.
-- El código no puede pasar de 256 KiB ni las constantes o los datos de 64 KiB: el siguiente está detrás.
+- El código no puede pasar de 128 KiB, ni las constantes o los datos con valor de 32 KiB cada uno.
 - No hay optimizaciones entre sentencias. Va más rápido que sin registros y más lento que gcc.

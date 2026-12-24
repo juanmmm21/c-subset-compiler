@@ -1,0 +1,22 @@
+[workspace]
+resolver = "3"
+members = ["crates/compiler"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/juanmmm21/c-subset-compiler"
+authors = ["juanmmm21"]
+rust-version = "1.91"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+
+# Las pruebas ejecutan en la máquina miles de programas: sin optimizar se eternizan.
+[profile.dev]
+opt-level = 2

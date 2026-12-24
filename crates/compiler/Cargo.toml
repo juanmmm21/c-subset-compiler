@@ -1,0 +1,15 @@
+[package]
+name = "c-compiler"
+description = "A compiler from a subset of C to RV64 executables, with no heap and no unsafe code"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dev-dependencies]
+rv64-core = { git = "https://github.com/juanmmm21/rv64-machine" }
+
+[lints]
+workspace = true

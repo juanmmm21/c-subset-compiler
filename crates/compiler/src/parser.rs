@@ -12,7 +12,7 @@ use crate::types::{TypeId, Types};
 pub(crate) type Outcome<'a, T> = Result<T, Failure<'a>>;
 
 /// Lo más que se mete una cosa dentro de otra. Leerlas gasta pila, y la de la máquina es corta.
-const MAX_DEPTH: usize = 24;
+const MAX_DEPTH: usize = 40;
 /// Un registro por argumento: no se pasan por la pila.
 pub(crate) const MAX_ARGUMENTS: usize = 8;
 
@@ -453,4 +453,4 @@ impl Chain {
 }
 
 const FULL: &str = "the program is too big for this compiler";
-const MAX_HEIGHT: u8 = 48;
+const MAX_HEIGHT: u8 = 64;

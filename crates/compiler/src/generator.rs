@@ -17,8 +17,8 @@ use crate::types::{Integer, Type, TypeId, Types};
 type Outcome<T> = Result<T, &'static str>;
 
 const LAST: usize = TEMPORARIES.len() - 1;
-/// La pila de los programas es de 16 KiB.
-const MAX_FRAME: u64 = 12 << 10;
+/// La pila de los programas es de 64 KiB.
+const MAX_FRAME: u64 = 48 << 10;
 const NOWHERE: u32 = u32::MAX;
 const MAX_VARIABLES: usize = 256;
 

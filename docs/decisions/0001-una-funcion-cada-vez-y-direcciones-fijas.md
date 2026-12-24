@@ -4,7 +4,7 @@
 
 ## Contexto
 
-El compilador corre dentro de Vitrine: sin montón, con una pila de 16 KiB y en una máquina de unos pocos millones de instrucciones por segundo. No cabe un árbol del programa entero, ni conviene dar varias vueltas a todo.
+El compilador corre dentro de Vitrine: sin montón, con una pila de 64 KiB y en una máquina de unos pocos millones de instrucciones por segundo. No cabe un árbol del programa entero, ni conviene dar varias vueltas a todo.
 
 ## Decisión
 

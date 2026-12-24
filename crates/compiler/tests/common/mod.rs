@@ -22,7 +22,7 @@ const FRAMES: u64 = RAM + (1 << 20);
 const PROGRAM: u64 = 0x4000_0000;
 const PROGRAM_SIZE: u64 = TABLES * 512 * PAGE;
 /// Como la del núcleo. Debajo queda una página sin poner.
-const STACK: u64 = 16 * 1024;
+const STACK: u64 = 64 * 1024;
 const STACK_TOP: u64 = PROGRAM + PROGRAM_SIZE;
 const UNTOUCHED: u8 = 0xa5;
 

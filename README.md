@@ -31,7 +31,7 @@ Decimals, unions, `goto`, bit fields, pointers to functions, passing structs by 
 - **Against gcc, with invented programs.** A generator writes C with functions, loops, `switch`, mixed types and deep expressions. 160 of them run every time, and `SEEDS=4000 cargo test --test random` runs as many as you want.
 - **With mistakes.** 80 wrong programs, each with the exact message and place it must give.
 - **With noise.** 6,000 texts made of loose pieces of C or of good programs with changed words: never a panic.
-- **On a strict machine.** Code cannot be written, data cannot be executed, the stack is 16 KiB with a missing page below, and registers start full of garbage.
+- **On a strict machine.** Code cannot be written, data cannot be executed, the stack is 64 KiB with a missing page below, and registers start full of garbage.
 
 ## Using it
 

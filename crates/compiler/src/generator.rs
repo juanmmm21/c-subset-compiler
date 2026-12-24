@@ -1134,8 +1134,7 @@ impl Work<'_, '_> {
                 self.jump_if(right, truth, label, depth)
             }
             NodeKind::Binary(operation @ (Operation::Equal | Operation::NotEqual), left, right)
-                if matches!(self.body.get(right).kind, NodeKind::Number(0))
-                    && self.is_question(left) =>
+                if matches!(self.body.get(right).kind, NodeKind::Number(0)) =>
             {
                 self.jump_if(
                     left,
@@ -1174,15 +1173,6 @@ impl Work<'_, '_> {
                 };
                 self.branch(condition, register, Register::ZERO, label)
             }
-        }
-    }
-
-    /// Solo puede valer cero o uno.
-    fn is_question(&self, node: NodeId) -> bool {
-        match self.body.get(node).kind {
-            NodeKind::And(..) | NodeKind::Or(..) => true,
-            NodeKind::Binary(operation, ..) => is_comparison(operation),
-            _ => false,
         }
     }
 }

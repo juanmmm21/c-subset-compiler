@@ -39,6 +39,10 @@ pub struct Computer {
     /// Lo que han pedido dormir, en milisegundos.
     pub slept: u64,
     pub writes: usize,
+    /// La terminal ya no recibe nada.
+    pub is_deaf: bool,
+    /// Cuánto se había escrito cada vez que se ha esperado una tecla.
+    pub waits: Vec<usize>,
 }
 
 pub enum Pause {
@@ -134,6 +138,8 @@ impl Computer {
             input: Vec::new(),
             slept: 0,
             writes: 0,
+            is_deaf: false,
+            waits: Vec::new(),
         }
     }
 
@@ -174,14 +180,19 @@ impl Computer {
         let (first, second) = (argument(0), argument(1));
         let result = match self.machine.hart.register(17) {
             1 => return Some(first as i32),
+            2 if self.is_deaf => (-5_i64) as u64,
             2 => {
                 let text = self.memory(first, second as usize).to_vec();
                 self.output.extend(text);
                 self.writes += 1;
                 0
             }
-            3 if self.input.is_empty() => 0,
+            3 if self.input.is_empty() => {
+                self.waits.push(self.output.len());
+                0
+            }
             3 => {
+                self.waits.push(self.output.len());
                 let key = self.input.remove(0);
                 self.machine.bus.write_ram(frame(first), &[key]).unwrap();
                 1

@@ -41,6 +41,37 @@ fn it_reads_lines_and_keys() {
 }
 
 #[test]
+fn what_is_asked_is_seen_before_waiting() {
+    let source = "int main(void) { printf(\"key?\"); getkey(1); printf(\"line?\"); getchar(); }";
+    let mut computer = Computer::load(&compile(source).unwrap(), "");
+    computer.input = b"ab\r".to_vec();
+    computer.finish();
+    assert_eq!(computer.waits, [4, 9, 10]);
+}
+
+#[test]
+fn a_line_too_long_is_cut() {
+    let source = "int main(void) {
+        int count = 0;
+        while (getchar() != '\\n') count++;
+        int after = getchar();
+        printf(\"%d %c\", count, after);
+    }";
+    let mut computer = Computer::load(&compile(source).unwrap(), "");
+    computer.input = [&[b'x'; 400][..], b"\rend\r"].concat();
+    let output = computer.finish().output;
+    assert!(output.ends_with("254 e"), "{output}");
+}
+
+#[test]
+fn without_a_terminal_it_stops() {
+    let source = "int main(void) { puts(\"nobody\"); return 0; }";
+    let mut computer = Computer::load(&compile(source).unwrap(), "");
+    computer.is_deaf = true;
+    assert_eq!(computer.finish().code, 102);
+}
+
+#[test]
 fn the_output_goes_line_by_line() {
     let source = "int main(void) {
         for (int i = 0; i < 10; i++) printf(\"%d \", i);

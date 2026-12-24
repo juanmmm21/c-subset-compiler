@@ -25,7 +25,7 @@ macro_rules! programs {
 }
 
 programs! {
-    integers control pointers structs initial recursion library formats algorithms registers
+    integers control pointers structs initial recursion library formats algorithms registers depth
 }
 
 #[test]

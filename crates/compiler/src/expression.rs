@@ -609,11 +609,8 @@ impl<'a> Compiler<'a> {
                 _ if !takes_more => {
                     return Err(Failure::new(place, "this function does not take so much"));
                 }
-                _ => {
-                    let value = self.scalar(value)?;
-                    let of = self.promoted(self.type_of(value));
-                    self.convert(value, of)?
-                }
+                // Un registro ya lleva el número entero, sea del tipo que sea.
+                _ => self.scalar(value)?,
             };
             let kind = NodeKind::Argument(value, NodeId::NOTHING);
             let node = self.node(place, kind, TypeId::VOID)?;

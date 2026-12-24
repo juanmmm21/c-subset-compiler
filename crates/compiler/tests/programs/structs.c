@@ -77,6 +77,10 @@ int main(void) {
     for (int i = 0; i < 5; i++) { many[i].x = i; many[i].y = -i; }
     Point *last = &many[4];
     printf("%d %d %d\n", (last - 2)->y, last[-1].x, (int)(last - many));
+    struct three { int a, b, c; } threes[6], *end = &threes[5];
+    printf("%d %d\n", (int)(end - threes), (int)(threes - end));
+    Point *none = many[1].x ? (void *)0 : many, *some = many[0].x ? (void *)0 : many;
+    printf("%d %d\n", none == NULL, some == many);
     struct { int id; Point place[2]; } nameless;
     nameless.place[1].y = 6; nameless.id = 1;
     printf("%d\n", nameless.place[nameless.id].y++ + nameless.place[1].y);

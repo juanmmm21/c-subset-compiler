@@ -67,8 +67,8 @@ struct Place {
 
 #[derive(Clone, Copy, Debug)]
 enum Kept {
-    Register(Register),
     Slot(usize),
+    Register(Register),
 }
 
 pub(crate) struct Generator {
@@ -82,7 +82,7 @@ pub(crate) struct Generator {
 impl Generator {
     pub const fn new() -> Generator {
         Generator {
-            labels: Arena::new(NOWHERE),
+            labels: Arena::new(0),
             fixups: Arena::new(Fixup {
                 at: 0,
                 label: Label(0),

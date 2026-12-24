@@ -103,7 +103,7 @@ impl Image {
             }
             let Some(start) = function.start else {
                 let text = "this function is never written:";
-                return Err(Failure::about(0, text, function.name));
+                return Err(Failure::about(0, text, function.name.get()));
             };
             let distance = (start as i32 - *at as i32) * 4;
             self.code[*at as usize] = jump(Register::RETURN, distance);

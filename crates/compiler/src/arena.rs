@@ -2,6 +2,29 @@
 
 use core::ops::{Deref, DerefMut};
 
+/// Un texto que en reposo son ceros, y no un puntero a ninguna parte: así todo el compilador puede
+/// empezar a cero y no ocupa sitio en el ejecutable que lo lleva.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Text<'a>(Option<&'a str>);
+
+impl<'a> Text<'a> {
+    pub const NONE: Text<'static> = Text(None);
+
+    pub const fn new(text: &'a str) -> Text<'a> {
+        Text(Some(text))
+    }
+
+    pub fn get(self) -> &'a str {
+        self.0.unwrap_or_default()
+    }
+}
+
+impl PartialEq<str> for Text<'_> {
+    fn eq(&self, other: &str) -> bool {
+        self.0 == Some(other)
+    }
+}
+
 /// Ya no cabe más.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Full;

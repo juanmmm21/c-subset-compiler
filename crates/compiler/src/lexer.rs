@@ -1,9 +1,12 @@
 //! Del texto a palabras.
 
+use crate::arena::Text;
 use crate::error::Failure;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Kind<'a> {
+    /// Aún no se ha leído nada.
+    Nothing,
     /// Valor, si es `long` y si es `unsigned`.
     Number(u64, bool, bool),
     Character(u8),
@@ -78,23 +81,29 @@ symbols! {
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Lexer<'a> {
-    source: &'a str,
+    source: Text<'a>,
     position: usize,
     /// Dentro de una directiva, el final de la línea cuenta.
     in_directive: bool,
 }
 
 impl<'a> Lexer<'a> {
+    pub const EMPTY: Lexer<'static> = Lexer {
+        source: Text::NONE,
+        position: 0,
+        in_directive: false,
+    };
+
     pub const fn new(source: &'a str) -> Lexer<'a> {
         Lexer {
-            source,
+            source: Text::new(source),
             position: 0,
             in_directive: false,
         }
     }
 
     fn rest(&self) -> &'a str {
-        &self.source[self.position..]
+        &self.source.get()[self.position..]
     }
 
     fn fail<T>(&self, text: &'static str) -> Result<T, Failure<'a>> {
@@ -173,7 +182,7 @@ impl<'a> Lexer<'a> {
     }
 
     fn starts_line(&self) -> bool {
-        let before = &self.source[..self.position];
+        let before = &self.source.get()[..self.position];
         let line = before.rsplit('\n').next().unwrap_or_default();
         !self.in_directive && line.trim().is_empty()
     }
@@ -224,7 +233,7 @@ impl<'a> Lexer<'a> {
             "ul" | "uL" | "Ul" | "UL" | "lu" | "lU" | "Lu" | "LU" | "ull" | "ULL" => (true, true),
             _ => return self.fail("this number cannot be written"),
         };
-        if self.source[start + text.len()..].starts_with('.') {
+        if self.source.get()[start + text.len()..].starts_with('.') {
             return self.fail("there are no numbers with decimals");
         }
         self.position += text.len();
@@ -250,7 +259,7 @@ impl<'a> Lexer<'a> {
     }
 
     fn character(&mut self) -> Result<Kind<'a>, Failure<'a>> {
-        let mut letters = Letters(&self.source.as_bytes()[self.position + 1..]);
+        let mut letters = Letters(&self.source.get().as_bytes()[self.position + 1..]);
         let value = match letters.next() {
             Some(Ok(value)) => value,
             _ => return self.fail("this character cannot be written"),
@@ -258,12 +267,12 @@ impl<'a> Lexer<'a> {
         if letters.0.first() != Some(&b'\'') {
             return self.fail("there has to be one letter between the quotes");
         }
-        self.position = self.source.len() - letters.0.len() + 1;
+        self.position = self.source.get().len() - letters.0.len() + 1;
         Ok(Kind::Character(value))
     }
 
     fn text(&mut self) -> Result<Kind<'a>, Failure<'a>> {
-        let inside = &self.source[self.position + 1..];
+        let inside = &self.source.get()[self.position + 1..];
         let mut is_escaped = false;
         for (length, byte) in inside.bytes().enumerate() {
             match byte {

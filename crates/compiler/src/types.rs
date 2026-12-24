@@ -1,6 +1,6 @@
 //! Los tipos. Cada uno distinto está una sola vez en la tabla, así que se comparan por su número.
 
-use crate::arena::{Arena, Full};
+use crate::arena::{Arena, Full, Text};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct TypeId(u16);
@@ -32,7 +32,7 @@ pub(crate) struct Struct<'a> {
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Field<'a> {
     pub owner: u16,
-    pub name: &'a str,
+    pub name: Text<'a>,
     pub kind: TypeId,
     pub offset: u32,
 }
@@ -81,12 +81,12 @@ impl<'a> Types<'a> {
             structs: Arena::new(Struct {
                 name: None,
                 size: 0,
-                align: 1,
+                align: 0,
                 is_complete: false,
             }),
             fields: Arena::new(Field {
                 owner: 0,
-                name: "",
+                name: Text::NONE,
                 kind: TypeId::VOID,
                 offset: 0,
             }),
@@ -163,7 +163,7 @@ impl<'a> Types<'a> {
     pub fn field(&self, owner: u16, name: &str) -> Option<Field<'a>> {
         let mut fields = self.fields.iter();
         fields
-            .find(|field| field.owner == owner && field.name == name)
+            .find(|field| field.owner == owner && field.name == *name)
             .copied()
     }
 }

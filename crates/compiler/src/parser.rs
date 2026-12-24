@@ -1,6 +1,6 @@
 //! Lo que se sabe del programa mientras se lee, y cómo se lee.
 
-use crate::arena::{Arena, Full};
+use crate::arena::{Arena, Full, Text};
 use crate::ast::{Body, Node, NodeId, NodeKind};
 use crate::error::{Error, Failure};
 use crate::generator::Generator;
@@ -18,25 +18,25 @@ pub(crate) const MAX_ARGUMENTS: usize = 8;
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Meaning {
+    Type,
     /// Una variable de la función.
     Local(u16),
     /// Dónde está.
     Global(i64),
     Function(u16),
     Constant(i64),
-    Type,
 }
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Name<'a> {
-    pub text: &'a str,
+    pub text: Text<'a>,
     pub meaning: Meaning,
     pub of: TypeId,
 }
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Function<'a> {
-    pub name: &'a str,
+    pub name: Text<'a>,
     pub returns: TypeId,
     /// Desde dónde y cuántos, en `parameters`.
     pub first_parameter: u16,
@@ -81,7 +81,7 @@ pub struct Compiler<'a> {
 }
 
 const NO_TOKEN: Token<'static> = Token {
-    kind: Kind::End,
+    kind: Kind::Nothing,
     position: 0,
 };
 
@@ -92,23 +92,24 @@ impl Default for Compiler<'_> {
 }
 
 impl<'a> Compiler<'a> {
+    /// Todo ceros, para que quien lo tenga en memoria estática no lo lleve en su ejecutable.
     pub const fn new() -> Compiler<'a> {
         Compiler {
-            lexer: Lexer::new(""),
+            lexer: Lexer::EMPTY,
             token: NO_TOKEN,
             next: NO_TOKEN,
-            in_library: true,
+            in_library: false,
             library_functions: 0,
             depth: 0,
             types: Types::new(),
             names: Arena::new(Name {
-                text: "",
+                text: Text::NONE,
                 meaning: Meaning::Type,
                 of: TypeId::VOID,
             }),
             scope: 0,
             functions: Arena::new(Function {
-                name: "",
+                name: Text::NONE,
                 returns: TypeId::VOID,
                 first_parameter: 0,
                 parameters: 0,
@@ -176,7 +177,7 @@ impl<'a> Compiler<'a> {
         let start = self
             .functions
             .iter()
-            .find(|function| function.name == library::START);
+            .find(|function| function.name == *library::START);
         let start = start.and_then(|function| function.start).unwrap_or(0);
         self.image.write(start, source, sink)
     }
@@ -196,8 +197,8 @@ impl<'a> Compiler<'a> {
     /// definir puede ser suyo.
     fn connect(&mut self) -> Outcome<'a, ()> {
         let library = self.library_functions;
-        let find = |functions: &[Function<'a>], name| {
-            let position = functions.iter().position(|each| each.name == name);
+        let find = |functions: &[Function<'a>], name: &str| {
+            let position = functions.iter().position(|each| each.name == *name);
             position.map(|position| position as u16)
         };
         let (ours, theirs) = self.functions.split_at_mut(library);
@@ -212,11 +213,11 @@ impl<'a> Compiler<'a> {
             let (None, Some(used)) = (function.start, function.used) else {
                 continue;
             };
-            let known = find(ours, function.name)
+            let known = find(ours, function.name.get())
                 .filter(|known| ours[usize::from(*known)].parameters == function.parameters);
             let Some(known) = known else {
                 let text = "this function is never written:";
-                return Err(Failure::about(used, text, function.name));
+                return Err(Failure::about(used, text, function.name.get()));
             };
             function.same_as = Some(known);
             ours[usize::from(known)].used = Some(used);
@@ -306,7 +307,7 @@ impl<'a> Compiler<'a> {
         self.names
             .iter()
             .rev()
-            .find(|name| name.text == text)
+            .find(|name| name.text == *text)
             .copied()
     }
 
@@ -319,7 +320,7 @@ impl<'a> Compiler<'a> {
     ) -> Outcome<'a, ()> {
         if self.names[self.scope..]
             .iter()
-            .any(|name| name.text == text)
+            .any(|name| name.text == *text)
         {
             return Err(Failure::about(
                 position,
@@ -327,7 +328,11 @@ impl<'a> Compiler<'a> {
                 text,
             ));
         }
-        let pushed = self.names.push(Name { text, meaning, of });
+        let pushed = self.names.push(Name {
+            text: Text::new(text),
+            meaning,
+            of,
+        });
         self.room(pushed).map(drop)
     }
 

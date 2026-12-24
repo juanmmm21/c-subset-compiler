@@ -13,6 +13,7 @@ El compilador corre dentro de Vitrine: sin montón, con una pila de 16 KiB y en 
 - Las variables más usadas (cuenta más lo que está dentro de bucles) viven en los registros que se conservan entre llamadas. Lo que se está calculando va en los temporales, por profundidad; lo que no cabe espera en la pila.
 - Los saltos se suponen cortos y las funciones sin huecos en la pila. Si al acabar una función no es así, se vuelve a generar sabiéndolo.
 - El anidamiento tiene un tope al leer y otro al generar, para no pasarse de la pila.
+- Un compilador sin usar es todo ceros. Así sus 550 KiB no van en el ejecutable que lo lleva.
 
 ## Consecuencias
 

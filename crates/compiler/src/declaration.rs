@@ -1,5 +1,6 @@
 //! Tipos, variables y funciones.
 
+use crate::arena::Text;
 use crate::ast::{NodeId, NodeKind, Variable};
 use crate::error::Failure;
 use crate::lexer::{Kind, Letters, Symbol, Word};
@@ -269,7 +270,7 @@ impl<'a> Compiler<'a> {
                 }
                 let pushed = self.types.fields.push(Field {
                     owner,
-                    name: field.name,
+                    name: Text::new(field.name),
                     kind: field.of,
                     offset: offset as u32,
                 });
@@ -687,7 +688,7 @@ impl<'a> Compiler<'a> {
             }
             None => {
                 let pushed = self.functions.push(Function {
-                    name,
+                    name: Text::new(name),
                     returns: of,
                     first_parameter: first as u16,
                     parameters: count as u8,
@@ -722,7 +723,7 @@ impl<'a> Compiler<'a> {
 
     fn find_function(&self, name: &str) -> Option<u16> {
         let mut names = self.names[self.scope..].iter();
-        match names.find(|each| each.text == name)?.meaning {
+        match names.find(|each| each.text == *name)?.meaning {
             Meaning::Function(index) => Some(index),
             _ => None,
         }
@@ -810,7 +811,7 @@ impl<'a> Compiler<'a> {
         self.returns = function.returns;
         self.body.parameters = usize::from(function.parameters);
         self.body.is_variadic = function.is_variadic;
-        self.body.is_main = !self.in_library && function.name == "main";
+        self.body.is_main = !self.in_library && function.name == *"main";
         let end = self.scoped(|this| {
             for (offset, name) in names.iter().take(this.body.parameters).enumerate() {
                 let of = this.parameters[usize::from(function.first_parameter) + offset];

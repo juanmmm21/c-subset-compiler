@@ -134,7 +134,7 @@ impl<'a> Compiler<'a> {
         let copy = self
             .functions
             .iter()
-            .position(|function| function.name == library::COPY);
+            .position(|function| function.name == *library::COPY);
         // La declara la cabecera, que ya se ha leído.
         let copy = copy.unwrap_or_default();
         let used = &mut self.functions[copy].used;
